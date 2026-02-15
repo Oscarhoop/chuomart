@@ -12,7 +12,7 @@ const dummyItems: MarketplaceItemDetails[] = [
     price: 800,
     image_url: null,
     status: 'available',
-    created_at: new Date().toISOString(),
+    created_at: '2026-02-01T09:30:00.000Z',
     seller_full_name: 'Brian Otieno',
     seller_whatsapp_number: '+254712345678',
     seller_campus: 'KCA',
@@ -27,7 +27,7 @@ const dummyItems: MarketplaceItemDetails[] = [
     price: 1500,
     image_url: null,
     status: 'available',
-    created_at: new Date().toISOString(),
+    created_at: '2026-02-03T14:15:00.000Z',
     seller_full_name: 'Mercy Wanjiku',
     seller_whatsapp_number: '+254798765432',
     seller_campus: 'KeMU',
@@ -41,11 +41,13 @@ function App() {
       <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">ChuoMart</h1>
+          <p className="mt-1 text-sm text-slate-500">University marketplace for students</p>
         </div>
       </header>
 
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-3 lg:gap-8 lg:px-8 lg:py-8">
-        <div className="lg:col-span-2">
+        <div className="space-y-4 lg:col-span-2 lg:space-y-6">
+          <h2 className="text-lg font-semibold text-slate-800">Latest Listings</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
             {dummyItems.map((item) => (
               <ItemCard key={item.id} {...item} />
