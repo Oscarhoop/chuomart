@@ -61,7 +61,7 @@ export async function fetchAvailableItems(
       throw new Error(`Failed to fetch available items: ${error.message}`)
     }
 
-    const rows = (data ?? []) as ItemRowWithRelations[]
+    const rows = (data ?? []) as unknown as ItemRowWithRelations[]
 
     return rows
       .filter((row) => row.users && row.categories)
