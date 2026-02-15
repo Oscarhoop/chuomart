@@ -1,11 +1,13 @@
 import { supabase } from '../utils/supabase'
 
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
 export type UserProfile = {
   id: string
   campus: string | null
   whatsapp_number: string | null
 }
 
+main
 export async function registerUser(
   email: string,
   password: string,
@@ -13,6 +15,10 @@ export async function registerUser(
   campus: string,
   whatsappNumber: string,
 ) {
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
+  if (!supabase) throw new Error('Supabase client not initialized')
+
+main
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
@@ -44,6 +50,11 @@ export async function registerUser(
 }
 
 export async function loginUser(email: string, password: string) {
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
+
+  if (!supabase) throw new Error('Supabase client not initialized')
+
+main
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -57,6 +68,11 @@ export async function loginUser(email: string, password: string) {
 }
 
 export async function signInWithGoogle() {
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
+
+  if (!supabase) throw new Error('Supabase client not initialized')
+
+main
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -70,6 +86,7 @@ export async function signInWithGoogle() {
 
   return data
 }
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
 
 export async function getUserProfile(userId: string): Promise<UserProfile | null> {
   const { data, error } = await supabase
@@ -122,3 +139,4 @@ export async function saveUserProfile(campus: string, whatsappNumber: string) {
 export function isProfileComplete(profile: UserProfile | null): boolean {
   return Boolean(profile?.campus?.trim() && profile?.whatsapp_number?.trim())
 }
+main

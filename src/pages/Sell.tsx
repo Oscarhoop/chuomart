@@ -1,3 +1,4 @@
+codex/update-sellitemform-to-use-createnewitem-zmfdxa
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getUserProfile, isProfileComplete } from '../api/auth'
@@ -30,6 +31,11 @@ function Sell() {
     void ensureProfileComplete()
   }, [navigate])
 
+
+import SellItemForm from '../components/SellItemForm'
+
+function Sell() {
+main
   return (
     <section>
       <SellItemForm />
