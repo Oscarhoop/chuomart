@@ -1,3 +1,4 @@
+codex/update-sellitemform-to-use-createnewitem-9nnn43
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registerUser } from '../api/auth'
@@ -61,12 +62,22 @@ function Register() {
       <p className="mb-6 text-sm text-slate-600">Create your student marketplace profile in a minute.</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+=======
+function Register() {
+  return (
+    <section className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+      <h1 className="mb-2 text-2xl font-bold text-slate-900">Create Account</h1>
+      <p className="mb-6 text-sm text-slate-600">Join ChuoMart and start listing your items.</p>
+
+      <form className="space-y-4">
+main
         <div>
           <label htmlFor="fullName" className="mb-1 block text-sm font-medium text-slate-700">
             Full Name
           </label>
           <input
             id="fullName"
+codex/update-sellitemform-to-use-createnewitem-9nnn43
             name="fullName"
             type="text"
             value={formData.fullName}
@@ -74,10 +85,15 @@ function Register() {
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200"
             placeholder="Jane Doe"
             required
+            type="text"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            placeholder="Jane Doe"
+            main
           />
         </div>
 
         <div>
+codex/update-sellitemform-to-use-createnewitem-9nnn43
           <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
             Email
           </label>
@@ -163,6 +179,25 @@ function Register() {
           Login
         </Link>
       </p>
+          <label htmlFor="regEmail" className="mb-1 block text-sm font-medium text-slate-700">
+            Email
+          </label>
+          <input
+            id="regEmail"
+            type="email"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            placeholder="you@student.ac.ke"
+          />
+        </div>
+
+        <button
+          type="button"
+          className="w-full rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          Register (Coming Soon)
+        </button>
+      </form>
+ main
     </section>
   )
 }
