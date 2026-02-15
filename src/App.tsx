@@ -1,62 +1,53 @@
+import { useEffect, useState } from 'react'
+import { fetchAvailableItems } from './api/items'
 import ItemCard from './components/ItemCard'
 import SellItemForm from './components/SellItemForm'
-import type { MarketplaceItemDetails } from './types/index'
-
-const dummyItems: MarketplaceItemDetails[] = [
-  {
-    id: 'a7cc77a7-6f6c-45cc-9b56-9e730f377001',
-    seller_id: '8c44bb01-6db1-4a30-bf90-11dc89f8d111',
-    category_id: 'f1a44c9a-6450-4c41-95b7-5e71f730a001',
-    title: 'Redmi 15 4G Rugged Case',
-    description: 'Durable shockproof case in excellent condition.',
-    price: 800,
-    image_url: null,
-    status: 'available',
-    created_at: '2026-02-01T09:30:00.000Z',
-    seller_full_name: 'Brian Otieno',
-    seller_whatsapp_number: '+254712345678',
-    seller_campus: 'KCA',
-    category_name: 'Tech',
-  },
-  {
-    id: 'a7cc77a7-6f6c-45cc-9b56-9e730f377002',
-    seller_id: '8c44bb01-6db1-4a30-bf90-11dc89f8d222',
-    category_id: 'f1a44c9a-6450-4c41-95b7-5e71f730a002',
-    title: 'Calculus Textbook',
-    description: 'Stewart calculus textbook, lightly used with clean pages.',
-    price: 1500,
-    image_url: null,
-    status: 'available',
-    created_at: '2026-02-03T14:15:00.000Z',
-    seller_full_name: 'Mercy Wanjiku',
-    seller_whatsapp_number: '+254798765432',
-    seller_campus: 'KeMU',
-    category_name: 'Books',
-  },
-]
+import type { MarketplaceItemDetails } from './types'
 
 function App() {
+  const [items, setItems] = useState<MarketplaceItemDetails[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    async function loadItems() {
+      try {
+        const availableItems = await fetchAvailableItems()
+        setItems(availableItems)
+      } catch (error) {
+        console.error('[App] Failed to load available items:', error)
+        setErrorMessage('Unable to load marketplace items right now.')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    void loadItems()
+  }, [])
+
   return (
-    <main className="min-h-screen bg-slate-100">
-      <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">ChuoMart</h1>
-        </div>
-      </header>
+    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
+        <SellItemForm />
 
-      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-3 lg:gap-8 lg:px-8 lg:py-8">
-        <div className="lg:col-span-2">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-            {dummyItems.map((item) => (
-              <ItemCard key={item.id} {...item} />
-            ))}
-          </div>
-        </div>
+        <section>
+          <h2 className="mb-5 text-2xl font-bold text-slate-900">Available Items</h2>
 
-        <aside className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-          <SellItemForm />
-        </aside>
-      </section>
+          {isLoading ? (
+            <p className="text-sm text-slate-600">Loading items...</p>
+          ) : errorMessage ? (
+            <p className="text-sm text-red-600">{errorMessage}</p>
+          ) : items.length === 0 ? (
+            <p className="text-sm text-slate-600">No items available yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => (
+                <ItemCard key={item.id} {...item} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   )
 }
