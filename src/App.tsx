@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Marketplace from './pages/Marketplace';
-import SellItemForm from './components/SellItemForm';
+import Sell from './pages/Sell'; // Import the Page wrapper, NOT the component directly
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
@@ -15,7 +15,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/marketplace" />} />
             <Route path="/marketplace" element={<Marketplace />} />
-            <Route path="/sell" element={<SellItemForm />} />
+            {/* Correct usage of Sell Page wrapper which handles profile check */}
+            <Route path="/sell" element={<Sell />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />

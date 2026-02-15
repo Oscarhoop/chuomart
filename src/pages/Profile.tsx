@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
+import { updateUserProfile } from '../api/auth';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -29,18 +30,17 @@ export default function Profile() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
 
-    const { error } = await supabase.from('users').upsert({
-      id: user.id,
-      full_name: user?.user_metadata?.full_name || '',
-      email: user.email,
-      campus: campus,
-      whatsapp_number: whatsapp,
-    });
-
-    if (!error) navigate('/marketplace');
-    else alert(error.message);
+    try {
+      await updateUserProfile({
+        id: user.id,
+        campus,
+        whatsapp_number: whatsapp
+      });
+      navigate('/marketplace');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to update profile');
+    }
   };
 
   if (loading) return <div className="p-10 text-center">Loading Profile...</div>;

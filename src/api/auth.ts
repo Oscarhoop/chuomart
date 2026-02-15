@@ -17,21 +17,28 @@ export async function getUserProfile(userId: string) {
 }
 
 /**
- * Saves or updates the user's campus and WhatsApp details.
- * Also handles initial name/email for Google users.
+ * Updates the user's campus and WhatsApp details.
+ * Performs an upsert on specific fields to avoid 'users_email_key' violation.
  */
-export async function saveUserProfile(profileData: {
+export async function updateUserProfile(profileData: {
   id: string;
-  full_name: string;
-  email: string;
   campus: string;
   whatsapp_number: string;
 }) {
   if (!supabase) throw new Error('Supabase client unavailable');
 
+  // We strictly ONLY update these fields to avoid touching email/full_name
+  // which might trigger unique constraint violations if not handled carefully
   const { error } = await supabase
     .from('users')
-    .upsert(profileData, { onConflict: 'id' });
+    .upsert(
+      {
+        id: profileData.id,
+        campus: profileData.campus,
+        whatsapp_number: profileData.whatsapp_number,
+      },
+      { onConflict: 'id' }
+    );
 
   if (error) throw error;
 }
