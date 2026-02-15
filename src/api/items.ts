@@ -1,25 +1,6 @@
 import { supabase } from '../utils/supabase'
 import type { Item, MarketplaceItemDetails } from '../types/index'
 
-type ItemRowWithRelations = {
-  id: string
-  seller_id: string
-  category_id: string
-  title: string
-  description: string
-  price: number
-  image_url: string | null
-  status: 'available' | 'reserved' | 'sold' | 'removed'
-  created_at: string
-  users: {
-    full_name: string
-    whatsapp_number: string
-    campus: string
-  } | null
-  categories: {
-    name: string
-  } | null
-}
 
 export async function fetchAvailableItems(
   campusFilter?: string,
@@ -30,59 +11,75 @@ export async function fetchAvailableItems(
   }
 
   try {
-    let query = supabase
+    // Fetch items without relationships first
+    const { data: items, error: itemsError } = await supabase
       .from('items')
-      .select(
-        `
-          id,
-          seller_id,
-          category_id,
-          title,
-          description,
-          price,
-          image_url,
-          status,
-          created_at,
-          users!items_seller_id_fkey(full_name, whatsapp_number, campus),
-          categories!items_category_id_fkey(name)
-        `,
-      )
+      .select('*')
       .eq('status', 'available')
       .order('created_at', { ascending: false })
 
-    if (campusFilter?.trim()) {
-      query = query.eq('users.campus', campusFilter.trim())
+    if (itemsError) {
+      console.error('[fetchAvailableItems] Items fetch failed:', itemsError)
+      return []
     }
 
-    const { data, error } = await query
-
-    if (error) {
-      console.error('[fetchAvailableItems] Supabase query failed:', error)
-      throw new Error(`Failed to fetch available items: ${error.message}`)
+    if (!items || items.length === 0) {
+      console.log('[fetchAvailableItems] No items found')
+      return []
     }
 
-    const rows = (data ?? []) as unknown as ItemRowWithRelations[]
+    // Fetch all users
+    const { data: users } = await supabase
+      .from('users')
+      .select('id, full_name, whatsapp_number, campus')
 
-    return rows
-      .filter((row) => row.users && row.categories)
-      .map((row) => ({
-        id: row.id,
-        seller_id: row.seller_id,
-        category_id: row.category_id,
-        title: row.title,
-        description: row.description,
-        price: row.price,
-        image_url: row.image_url,
-        status: row.status,
-        created_at: row.created_at,
-        seller_full_name: row.users!.full_name,
-        seller_whatsapp_number: row.users!.whatsapp_number,
-        seller_campus: row.users!.campus,
-        category_name: row.categories!.name,
-      }))
+    // Fetch all categories
+    const { data: categories } = await supabase
+      .from('categories')
+      .select('id, name')
+
+    // Map users and categories by ID for quick lookup
+    const usersMap = new Map(users?.map(u => [u.id, u]) ?? [])
+    const categoriesMap = new Map(categories?.map(c => [c.id, c]) ?? [])
+
+    // Combine the data
+    const result: MarketplaceItemDetails[] = items
+      .map((item: any) => {
+        const user = usersMap.get(item.seller_id)
+        const category = categoriesMap.get(item.category_id)
+
+        if (!user || !category) {
+          console.warn(`Skipping item ${item.id}: missing user or category`)
+          return null
+        }
+
+        if (campusFilter && user.campus !== campusFilter) {
+          return null
+        }
+
+        return {
+          id: item.id,
+          seller_id: item.seller_id,
+          category_id: item.category_id,
+          title: item.title,
+          description: item.description,
+          price: item.price,
+          image_url: item.image_url,
+          status: item.status,
+          created_at: item.created_at,
+          seller_full_name: user.full_name || 'Unknown',
+          seller_whatsapp_number: user.whatsapp_number || '',
+          seller_campus: user.campus || '',
+          category_name: category.name || 'Other',
+        }
+      })
+      .filter((item): item is MarketplaceItemDetails => item !== null)
+
+    console.log(`[fetchAvailableItems] Fetched ${result.length} items`)
+    return result
   } catch (error) {
     console.error('[fetchAvailableItems] Unexpected error:', error)
-    throw error
+    return []
   }
 }
 
