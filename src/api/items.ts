@@ -87,7 +87,10 @@ export async function fetchAvailableItems(
 }
 
 export async function fetchFirstUserId(): Promise<string> {
-  const { data, error } = await supabase
+  const client = supabase
+  if (!client) throw new Error('Supabase client unavailable')
+
+  const { data, error } = await client
     .from('users')
     .select('id')
     .order('id', { ascending: true })
@@ -106,7 +109,10 @@ export async function fetchFirstUserId(): Promise<string> {
 }
 
 export async function fetchFirstCategoryId(): Promise<string> {
-  const { data, error } = await supabase
+  const client = supabase
+  if (!client) throw new Error('Supabase client unavailable')
+
+  const { data, error } = await client
     .from('categories')
     .select('id')
     .order('id', { ascending: true })

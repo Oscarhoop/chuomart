@@ -7,6 +7,8 @@ export async function registerUser(
   campus: string,
   whatsappNumber: string,
 ) {
+  if (!supabase) throw new Error('Supabase client not initialized')
+
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
@@ -38,6 +40,8 @@ export async function registerUser(
 }
 
 export async function loginUser(email: string, password: string) {
+  if (!supabase) throw new Error('Supabase client not initialized')
+
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
