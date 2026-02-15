@@ -1,6 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+codex/update-sellitemform-to-use-createnewitem-bbkicq
+import { createNewItem, fetchFirstCategoryId, fetchFirstUserId } from '../api/items'
+import type { Item } from '../types'
 import { createNewItem } from '../api/items'
 import { Link } from 'react-router-dom'
+main
 
 type SellItemFormData = {
   title: string
@@ -25,10 +29,14 @@ const initialFormData: SellItemFormData = {
 const categories = ['Tech', 'Books', 'Furniture', 'Clothing', 'Services', 'Other']
 
 function SellItemForm() {
+codex/update-sellitemform-to-use-createnewitem-bbkicq
+  const [formData, setFormData] = useState<SellItemFormData>(initialFormData)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState(initialFormData)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+main
 
   function handleChange(
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -43,6 +51,29 @@ function SellItemForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsSubmitting(true)
+codex/update-sellitemform-to-use-createnewitem-bbkicq
+
+    try {
+      const [sellerId, categoryId] = await Promise.all([
+        fetchFirstUserId(),
+        fetchFirstCategoryId(),
+      ])
+
+      const payload: Omit<Item, 'id' | 'created_at'> = {
+        seller_id: sellerId,
+        category_id: categoryId,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        price: Number(formData.price),
+        image_url: formData.imageUrl.trim() || null,
+        status: 'available',
+      }
+
+      await createNewItem(payload)
+      setFormData(initialFormData)
+    } finally {
+      setIsSubmitting(false)
+    }
     setSubmitStatus('idle')
     setErrorMessage('')
 
@@ -93,6 +124,7 @@ function SellItemForm() {
         </div>
       </div>
     )
+main
   }
 
   return (
@@ -114,7 +146,6 @@ function SellItemForm() {
           required
         />
       </div>
-
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="price" className="mb-1 block text-sm font-medium text-slate-700">
@@ -170,7 +201,6 @@ function SellItemForm() {
           required
         />
       </div>
-
       <div className="rounded-lg bg-slate-50 p-3">
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
           Contact Details
@@ -230,6 +260,16 @@ function SellItemForm() {
         </div>
       </div>
 
+codex/update-sellitemform-to-use-createnewitem-bbkicq
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-green-400"
+        >
+          {isSubmitting ? 'Posting...' : 'Post Item'}
+        </button>
+      </form>
+    </section>
       {submitStatus === 'error' && (
         <p className="items-center text-sm text-red-600">
           <span className="mr-1 font-bold">Error:</span> {errorMessage}
@@ -244,6 +284,7 @@ function SellItemForm() {
         {isSubmitting ? 'Posting...' : 'Post Item'}
       </button>
     </form>
+main
   )
 }
 

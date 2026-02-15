@@ -7,8 +7,10 @@ export async function registerUser(
   campus: string,
   whatsappNumber: string,
 ) {
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   if (!supabase) throw new Error('Supabase client not initialized')
 
+main
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
@@ -40,8 +42,10 @@ export async function registerUser(
 }
 
 export async function loginUser(email: string, password: string) {
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   if (!supabase) throw new Error('Supabase client not initialized')
 
+main
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -53,3 +57,20 @@ export async function loginUser(email: string, password: string) {
 
   return data
 }
+codex/update-sellitemform-to-use-createnewitem-bbkicq
+
+export async function signInWithGoogle() {
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/marketplace`,
+    },
+  })
+
+  if (error) {
+    throw new Error(`Failed to sign in with Google: ${error.message}`)
+  }
+
+  return data
+}
+main
