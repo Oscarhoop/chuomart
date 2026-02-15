@@ -1,6 +1,8 @@
 import type { MarketplaceItemDetails } from '../types/index'
 
-type ItemCardProps = MarketplaceItemDetails
+type ItemCardProps = {
+  item: MarketplaceItemDetails
+}
 
 const kesFormatter = new Intl.NumberFormat('en-KE', {
   style: 'currency',
@@ -12,14 +14,14 @@ function toWhatsappNumber(rawNumber: string): string {
   return rawNumber.replace(/[^\d]/g, '')
 }
 
-function ItemCard(props: ItemCardProps) {
+function ItemCard({ item }: ItemCardProps) {
   const {
     title,
     price,
     image_url,
     seller_campus,
     seller_whatsapp_number,
-  } = props
+  } = item
 
   const formattedPrice = kesFormatter.format(price)
   const whatsappNumber = toWhatsappNumber(seller_whatsapp_number)
