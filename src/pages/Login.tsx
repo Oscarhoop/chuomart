@@ -1,152 +1,57 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { loginUser, signInWithGoogle } from '../api/auth'
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 
-type LoginFormData = {
-  email: string
-  password: string
-}
+export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-const initialFormData: LoginFormData = {
-  email: '',
-  password: '',
-}
+  const handleGoogleLogin = async () => {
+    await supabase.auth.signInWithOAuth({ provider: 'google' });
+  };
 
-function GoogleIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
-      <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.204 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.96 3.04l5.657-5.657C34.046 6.053 29.277 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
-      <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.96 3.04l5.657-5.657C34.046 6.053 29.277 4 24 4c-7.682 0-14.364 4.337-17.694 10.691z" />
-      <path fill="#4CAF50" d="M24 44c5.176 0 9.86-1.977 13.409-5.191l-6.19-5.238C29.144 35.091 26.715 36 24 36c-5.183 0-9.621-3.316-11.283-7.946l-6.522 5.025C9.49 39.556 16.227 44 24 44z" />
-      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.041 12.041 0 0 1-4.083 5.571h.003l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
-    </svg>
-  )
-}
-
-function Login() {
-  const navigate = useNavigate()
-  const [formData, setFormData] = useState(initialFormData)
-  const [isLoading, setIsLoading] = useState(false)
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const { name, value } = event.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-  }
-
-  async function handleGoogleSignIn() {
-    setIsGoogleLoading(true)
-    setErrorMessage('')
-
-    try {
-      await signInWithGoogle()
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Google sign in failed. Please try again.'
-      setErrorMessage(message)
-      setIsGoogleLoading(false)
-    }
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setIsLoading(true)
-    setErrorMessage('')
-
-    try {
-      await loginUser(formData.email.trim(), formData.password)
-      navigate('/marketplace')
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Login failed. Please try again.'
-      setErrorMessage(message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) alert(error.message);
+    else navigate('/marketplace');
+    setLoading(false);
+  };
 
   return (
-    <section className="flex min-h-[calc(100vh-10rem)] items-center justify-center bg-slate-50 px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-green-600">Welcome back</p>
-        <h1 className="mb-2 text-3xl font-bold text-slate-900">Sign in to ChuoMart</h1>
-        <p className="mb-6 text-sm text-slate-600">Access your account to manage listings and chats.</p>
+    <div className="flex min-h-[80vh] items-center justify-center bg-slate-50">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-slate-100">
+        <h2 className="mb-2 text-3xl font-bold text-slate-900">Welcome Back</h2>
+        <p className="mb-8 text-slate-500">Sign in to start trading on ChuoMart.</p>
 
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={isGoogleLoading}
-          className="mb-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70"
+        <button 
+          onClick={handleGoogleLogin}
+          className="mb-6 flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
         >
-          <GoogleIcon />
-          {isGoogleLoading ? 'Redirecting to Google...' : 'Sign in with Google'}
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="h-5 w-5" alt="Google" />
+          Sign in with Google
         </button>
 
-        <div className="mb-5 flex items-center gap-3 text-xs text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" />
-          <span>OR</span>
-          <span className="h-px flex-1 bg-slate-200" />
+        <div className="relative mb-6">
+          <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200"></span></div>
+          <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-slate-400">Or continue with email</span></div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200"
-              placeholder="you@student.ac.ke"
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              value={formData.password}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {errorMessage && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-              {errorMessage}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-green-400"
-          >
-            {isLoading ? 'Logging in...' : 'Login'}
+        <form onSubmit={handleEmailLogin} className="space-y-4">
+          <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:ring-2 focus:ring-green-500" />
+          <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required className="w-full rounded-lg border border-slate-300 p-3 outline-none focus:ring-2 focus:ring-green-500" />
+          <button type="submit" disabled={loading} className="w-full rounded-lg bg-green-600 py-3 font-bold text-white transition hover:bg-green-700 disabled:bg-green-400">
+            {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-slate-600">
-          New to ChuoMart?{' '}
-          <Link to="/register" className="font-medium text-green-700 hover:underline">
-            Create account
-          </Link>
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Don't have an account? <Link to="/register" className="font-bold text-green-600 hover:underline">Register</Link>
         </p>
       </div>
-    </section>
-  )
+    </div>
+  );
 }
-
-export default Login
