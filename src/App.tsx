@@ -1,7 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Marketplace from './pages/Marketplace';
+import Landing from './pages/Landing';
 import Sell from './pages/Sell';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -19,16 +21,13 @@ function AppRoutes() {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, session: any) => {
       if (event === 'SIGNED_IN' && session?.user) {
-        // Upon sign-in, check if profile is complete
         try {
           const profile = await getUserProfile(session.user.id);
           if (!isProfileComplete(profile)) {
-            // Force onboarding if incomplete
             if (location.pathname !== '/profile') {
               navigate('/profile', { replace: true });
             }
           } else if (location.pathname === '/login' || location.pathname === '/register') {
-            // If already complete and on auth pages, go to marketplace
             navigate('/marketplace', { replace: true });
           }
         } catch (error) {
@@ -42,7 +41,7 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/marketplace" />} />
+      <Route path="/" element={<Landing />} />
       <Route path="/marketplace" element={<Marketplace />} />
       <Route path="/sell" element={<Sell />} />
       <Route path="/login" element={<Login />} />
@@ -56,11 +55,12 @@ function AppRoutes() {
 export default function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="mx-auto max-w-7xl p-4">
+        <main className="flex-1">
           <AppRoutes />
         </main>
+        <Footer />
       </div>
     </Router>
   );

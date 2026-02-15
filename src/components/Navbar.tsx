@@ -1,12 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { useEffect, useState } from 'react';
+import { ShoppingBag, User, LogOut, Menu, X, Shield, PlusCircle } from 'lucide-react';
 
 export default function Navbar() {
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!supabase) return;
@@ -25,17 +27,8 @@ export default function Navbar() {
   }, []);
 
   async function checkAdminStatus(userId?: string) {
-    if (!userId || !supabase) {
-      setIsAdmin(false);
-      return;
-    }
-
-    const { data } = await supabase
-      .from('users')
-      .select('is_admin')
-      .eq('id', userId)
-      .single();
-
+    if (!userId || !supabase) { setIsAdmin(false); return; }
+    const { data } = await supabase.from('users').select('is_admin').eq('id', userId).single();
     setIsAdmin(data?.is_admin || false);
   }
 
@@ -45,116 +38,119 @@ export default function Navbar() {
     navigate('/login');
   };
 
+  const isActive = (path: string) => location.pathname === path;
+
   return (
-    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link to="/marketplace" className="flex items-center gap-3 group">
-            <div className="p-2 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl shadow-lg group-hover:shadow-xl transition-all group-hover:scale-105">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              ChuoMart
-            </span>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        {/* Logo */}
+        <Link to="/" className="flex items-center space-x-2 cursor-pointer">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
+            C
+          </div>
+          <span className="text-lg font-bold">ChuoMart</span>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center space-x-6">
+          <Link
+            to="/marketplace"
+            className={`text-sm font-medium transition-colors cursor-pointer ${isActive('/marketplace') ? 'text-primary' : 'hover:text-primary'}`}
+          >
+            Marketplace
           </Link>
-
-          {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-2">
+          {user && (
             <Link
-              to="/marketplace"
-              className="px-4 py-2 text-slate-700 hover:text-green-600 font-medium transition-colors rounded-lg hover:bg-green-50"
+              to="/sell"
+              className={`text-sm font-medium transition-colors cursor-pointer ${isActive('/sell') ? 'text-primary' : 'hover:text-primary'}`}
             >
-              Marketplace
+              Sell Item
             </Link>
+          )}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className={`text-sm font-medium transition-colors cursor-pointer ${isActive('/admin') ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}
+            >
+              Admin
+            </Link>
+          )}
+        </nav>
 
-            {user && (
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center space-x-4">
+          {user ? (
+            <>
               <Link
-                to="/sell"
-                className="px-4 py-2 text-slate-700 hover:text-green-600 font-medium transition-colors rounded-lg hover:bg-green-50"
+                to="/profile"
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 w-9"
               >
-                Sell
+                <User className="h-5 w-5" />
               </Link>
-            )}
-
-            {isAdmin && (
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 w-9"
+              >
+                <LogOut className="h-5 w-5" />
+              </button>
+            </>
+          ) : (
+            <>
               <Link
-                to="/admin"
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all hover:scale-105 flex items-center gap-2"
+                to="/login"
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                Admin
+                Sign In
               </Link>
-            )}
-          </div>
-
-          {/* User Menu */}
-          <div className="flex items-center gap-3">
-            {user ? (
-              <div className="relative">
-                <button
-                  onClick={() => setShowDropdown(!showDropdown)}
-                  className="flex items-center gap-3 px-4 py-2 rounded-xl hover:bg-slate-50 transition-all"
-                >
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold shadow-lg">
-                    {user.email?.charAt(0).toUpperCase()}
-                  </div>
-                  <svg className={`w-4 h-4 text-slate-400 transition-transform ${showDropdown ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {showDropdown && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-slate-100 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="px-4 py-3 border-b border-slate-100">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{user.email}</p>
-                      <p className="text-xs text-slate-500 mt-1">Student Account</p>
-                    </div>
-                    <Link
-                      to="/profile"
-                      className="flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-green-50 hover:text-green-600 transition-colors"
-                      onClick={() => setShowDropdown(false)}
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                      My Profile
-                    </Link>
-                    <button
-                      onClick={() => { handleLogout(); setShowDropdown(false); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-colors"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                      </svg>
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/login"
-                  className="px-4 py-2 text-slate-700 hover:text-green-600 font-medium transition-colors rounded-lg hover:bg-green-50"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-6 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all hover:scale-105"
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
-          </div>
+              <Link
+                to="/register"
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="md:hidden inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 w-9"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
-    </nav>
+
+      {/* Mobile Nav */}
+      {mobileOpen && (
+        <div className="md:hidden border-t bg-background px-4 py-4 space-y-3">
+          <Link to="/marketplace" className="block text-sm font-medium hover:text-primary transition-colors" onClick={() => setMobileOpen(false)}>Marketplace</Link>
+          {user && (
+            <>
+              <Link to="/sell" className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors" onClick={() => setMobileOpen(false)}>
+                <PlusCircle className="h-4 w-4" /> Sell Item
+              </Link>
+              <Link to="/profile" className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors" onClick={() => setMobileOpen(false)}>
+                <User className="h-4 w-4" /> Profile
+              </Link>
+              {isAdmin && (
+                <Link to="/admin" className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors" onClick={() => setMobileOpen(false)}>
+                  <Shield className="h-4 w-4" /> Admin
+                </Link>
+              )}
+              <button onClick={() => { handleLogout(); setMobileOpen(false); }} className="flex items-center gap-2 text-sm font-medium text-destructive hover:text-destructive/80 transition-colors">
+                <LogOut className="h-4 w-4" /> Logout
+              </button>
+            </>
+          )}
+          {!user && (
+            <div className="flex flex-col gap-2 pt-2 border-t">
+              <Link to="/login" className="text-sm font-medium hover:text-primary transition-colors" onClick={() => setMobileOpen(false)}>Sign In</Link>
+              <Link to="/register" className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm font-medium" onClick={() => setMobileOpen(false)}>Sign Up</Link>
+            </div>
+          )}
+        </div>
+      )}
+    </header>
   );
 }

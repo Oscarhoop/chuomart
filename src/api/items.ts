@@ -28,32 +28,37 @@ export async function fetchAvailableItems(
       return []
     }
 
-    // Fetch all users
-    const { data: users } = await supabase
+    console.log(`[fetchAvailableItems] Found ${items.length} raw items, fetching users & categories...`)
+
+    // Fetch all users (with error handling)
+    const { data: users, error: usersError } = await supabase
       .from('users')
       .select('id, full_name, whatsapp_number, campus')
 
-    // Fetch all categories
-    const { data: categories } = await supabase
+    if (usersError) {
+      console.error('[fetchAvailableItems] Users fetch failed:', usersError)
+    }
+
+    // Fetch all categories (with error handling)
+    const { data: categories, error: categoriesError } = await supabase
       .from('categories')
       .select('id, name')
+
+    if (categoriesError) {
+      console.error('[fetchAvailableItems] Categories fetch failed:', categoriesError)
+    }
 
     // Map users and categories by ID for quick lookup
     const usersMap = new Map(users?.map(u => [u.id, u]) ?? [])
     const categoriesMap = new Map(categories?.map(c => [c.id, c]) ?? [])
 
-    // Combine the data
+    // Combine the data — use fallbacks instead of skipping
     const result: MarketplaceItemDetails[] = items
       .map((item: any) => {
         const user = usersMap.get(item.seller_id)
         const category = categoriesMap.get(item.category_id)
 
-        if (!user || !category) {
-          console.warn(`Skipping item ${item.id}: missing user or category`)
-          return null
-        }
-
-        if (campusFilter && user.campus !== campusFilter) {
+        if (campusFilter && user?.campus !== campusFilter) {
           return null
         }
 
@@ -67,15 +72,15 @@ export async function fetchAvailableItems(
           image_url: item.image_url,
           status: item.status,
           created_at: item.created_at,
-          seller_full_name: user.full_name || 'Unknown',
-          seller_whatsapp_number: user.whatsapp_number || '',
-          seller_campus: user.campus || '',
-          category_name: category.name || 'Other',
+          seller_full_name: user?.full_name || 'Unknown',
+          seller_whatsapp_number: user?.whatsapp_number || '',
+          seller_campus: user?.campus || '',
+          category_name: category?.name || 'Other',
         }
       })
       .filter((item): item is MarketplaceItemDetails => item !== null)
 
-    console.log(`[fetchAvailableItems] Fetched ${result.length} items`)
+    console.log(`[fetchAvailableItems] Returning ${result.length} items`)
     return result
   } catch (error) {
     console.error('[fetchAvailableItems] Unexpected error:', error)
