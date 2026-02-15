@@ -87,13 +87,10 @@ export async function fetchAvailableItems(
 }
 
 export async function fetchFirstUserId(): Promise<string> {
-codex/update-sellitemform-to-use-createnewitem-bbkicq
-  const { data, error } = await supabase
   const client = supabase
   if (!client) throw new Error('Supabase client unavailable')
 
   const { data, error } = await client
- main
     .from('users')
     .select('id')
     .order('id', { ascending: true })
@@ -112,13 +109,10 @@ codex/update-sellitemform-to-use-createnewitem-bbkicq
 }
 
 export async function fetchFirstCategoryId(): Promise<string> {
-codex/update-sellitemform-to-use-createnewitem-bbkicq
-  const { data, error } = await supabase
   const client = supabase
   if (!client) throw new Error('Supabase client unavailable')
 
   const { data, error } = await client
-main
     .from('categories')
     .select('id')
     .order('id', { ascending: true })
