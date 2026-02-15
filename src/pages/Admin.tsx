@@ -113,22 +113,31 @@ export default function Admin() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-purple-50 via-white to-purple-50">
                 <div className="text-center">
-                    <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-green-200 border-t-green-600 mx-auto"></div>
-                    <p className="text-slate-600">Loading admin panel...</p>
+                    <div className="mb-4 h-16 w-16 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600 mx-auto"></div>
+                    <p className="text-lg font-medium text-slate-700">Loading admin panel...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 py-8">
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-purple-50 py-8">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 {/* Header */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-slate-900">Admin Dashboard</h1>
-                    <p className="mt-2 text-slate-600">Manage users and marketplace items</p>
+                <div className="mb-8 bg-gradient-to-r from-purple-600 to-purple-700 rounded-2xl p-8 shadow-xl">
+                    <div className="flex items-center gap-4">
+                        <div className="p-3 bg-white/20 backdrop-blur-sm rounded-xl">
+                            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
+                            <p className="mt-1 text-purple-100">Manage users and marketplace items</p>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Tabs */}
@@ -137,8 +146,8 @@ export default function Admin() {
                         <button
                             onClick={() => setActiveTab('users')}
                             className={`${activeTab === 'users'
-                                    ? 'border-green-500 text-green-600'
-                                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+                                ? 'border-green-500 text-green-600'
+                                : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
                                 } whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition`}
                         >
                             Users ({users.length})
@@ -146,8 +155,8 @@ export default function Admin() {
                         <button
                             onClick={() => setActiveTab('items')}
                             className={`${activeTab === 'items'
-                                    ? 'border-green-500 text-green-600'
-                                    : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+                                ? 'border-green-500 text-green-600'
+                                : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
                                 } whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition`}
                         >
                             Items ({items.length})
@@ -206,8 +215,8 @@ export default function Admin() {
                                                 <button
                                                     onClick={() => toggleAdminStatus(user.id, user.is_admin)}
                                                     className={`${user.is_admin
-                                                            ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-                                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                        ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                                         } rounded-lg px-3 py-1 text-xs font-medium transition`}
                                                 >
                                                     {user.is_admin ? 'Remove Admin' : 'Make Admin'}
@@ -256,8 +265,8 @@ export default function Admin() {
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4">
                                                 <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${item.status === 'available' ? 'bg-green-100 text-green-800' :
-                                                        item.status === 'sold' ? 'bg-slate-100 text-slate-800' :
-                                                            'bg-yellow-100 text-yellow-800'
+                                                    item.status === 'sold' ? 'bg-slate-100 text-slate-800' :
+                                                        'bg-yellow-100 text-yellow-800'
                                                     }`}>
                                                     {item.status}
                                                 </span>
