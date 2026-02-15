@@ -9,6 +9,8 @@ function Sell() {
 
   useEffect(() => {
     async function ensureProfileComplete() {
+      if (!supabase) return
+
       const {
         data: { user },
       } = await supabase.auth.getUser()

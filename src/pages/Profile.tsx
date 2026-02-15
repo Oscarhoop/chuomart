@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../utils/supabase';
 import { useNavigate } from 'react-router-dom';
 
 export default function Profile() {
@@ -11,6 +11,8 @@ export default function Profile() {
 
   useEffect(() => {
     async function getProfile() {
+      if (!supabase) return;
+
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return navigate('/login');
       setUser(user);
@@ -27,9 +29,11 @@ export default function Profile() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabase) return;
+
     const { error } = await supabase.from('users').upsert({
       id: user.id,
-      full_name: user.user_metadata.full_name,
+      full_name: user?.user_metadata?.full_name || '',
       email: user.email,
       campus: campus,
       whatsapp_number: whatsapp,
@@ -45,8 +49,8 @@ export default function Profile() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
         <h2 className="mb-2 text-2xl font-bold text-slate-900">Complete Your Profile</h2>
-        <p className="mb-6 text-sm text-slate-500">Welcome {user?.user_metadata.full_name}! Please add your details to start trading.</p>
-        
+        <p className="mb-6 text-sm text-slate-500">Welcome {user?.user_metadata?.full_name}! Please add your details to start trading.</p>
+
         <form onSubmit={handleUpdate} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-slate-700">Campus</label>

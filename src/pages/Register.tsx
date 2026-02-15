@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../utils/supabase';
 
 export default function Register() {
   const [email, setEmail] = useState('');
@@ -10,10 +10,16 @@ export default function Register() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabase) return;
+
     setLoading(true);
     const { error } = await supabase.auth.signUp({ email, password });
-    if (error) alert(error.message);
-    else alert('Success! Check your email for a verification link.');
+    if (error) {
+      alert(error.message);
+    } else {
+      alert('Success! Check your email for a verification link.');
+      navigate('/login');
+    }
     setLoading(false);
   };
 

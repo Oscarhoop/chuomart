@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../utils/supabase';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -9,11 +9,14 @@ export default function Login() {
   const navigate = useNavigate();
 
   const handleGoogleLogin = async () => {
+    if (!supabase) return;
     await supabase.auth.signInWithOAuth({ provider: 'google' });
   };
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabase) return;
+
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) alert(error.message);
@@ -27,7 +30,7 @@ export default function Login() {
         <h2 className="mb-2 text-3xl font-bold text-slate-900">Welcome Back</h2>
         <p className="mb-8 text-slate-500">Sign in to start trading on ChuoMart.</p>
 
-        <button 
+        <button
           onClick={handleGoogleLogin}
           className="mb-6 flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
         >
