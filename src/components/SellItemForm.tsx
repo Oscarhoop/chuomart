@@ -1,7 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+codex/update-sellitemform-to-use-createnewitem-9nnn43
+import { createNewItem, fetchFirstCategoryId, fetchFirstUserId } from '../api/items'
 codex/update-sellitemform-to-use-createnewitem-9aet2n
 import { createNewItem, fetchFirstCategoryId, fetchFirstUserId } from '../api/items'
 import { createNewItem } from '../api/items'
+main
 main
 import type { Item } from '../types'
 
@@ -41,7 +44,9 @@ function SellItemForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
- codex/update-sellitemform-to-use-createnewitem-9aet2n
+codex/update-sellitemform-to-use-createnewitem-9nnn43
+codex/update-sellitemform-to-use-createnewitem-9aet2n
+main
     setIsSubmitting(true)
 
     try {
@@ -60,6 +65,7 @@ function SellItemForm() {
         status: 'available',
       }
 
+codex/update-sellitemform-to-use-createnewitem-9nnn43
     const payload: Omit<Item, 'id' | 'created_at'> = {
       seller_id: HARDCODED_SELLER_ID,
       category_id: HARDCODED_CATEGORY_ID,
@@ -72,6 +78,7 @@ function SellItemForm() {
 
     setIsSubmitting(true)
     try {
+main
 main
       await createNewItem(payload)
       setFormData(initialFormData)

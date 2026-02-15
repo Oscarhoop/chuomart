@@ -1,4 +1,6 @@
+codex/update-sellitemform-to-use-createnewitem-9nnn43
 codex/update-sellitemform-to-use-createnewitem-9aet2n
+main
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Landing from './pages/Landing'
@@ -6,7 +8,6 @@ import Login from './pages/Login'
 import Marketplace from './pages/Marketplace'
 import Register from './pages/Register'
 import Sell from './pages/Sell'
-
 function App() {
   return (
     <BrowserRouter>
@@ -24,6 +25,7 @@ function App() {
         </div>
       </main>
     </BrowserRouter>
+codex/update-sellitemform-to-use-createnewitem-9nnn43
 import { useEffect, useState } from 'react'
 import { fetchAvailableItems } from './api/items'
 import ItemCard from './components/ItemCard'
@@ -75,6 +77,7 @@ function App() {
         </section>
       </div>
     </main>
+    main
     main
   )
 }
