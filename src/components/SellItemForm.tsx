@@ -1,4 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { createNewItem, fetchFirstCategoryId, fetchFirstUserId } from '../api/items'
+import type { Item } from '../types'
 
 type SellItemFormData = {
   title: string
@@ -18,6 +20,7 @@ const initialFormData: SellItemFormData = {
 
 function SellItemForm() {
   const [formData, setFormData] = useState<SellItemFormData>(initialFormData)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   function handleChange(
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -29,9 +32,31 @@ function SellItemForm() {
     }))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    console.log('Post item form data:', formData)
+    setIsSubmitting(true)
+
+    try {
+      const [sellerId, categoryId] = await Promise.all([
+        fetchFirstUserId(),
+        fetchFirstCategoryId(),
+      ])
+
+      const payload: Omit<Item, 'id' | 'created_at'> = {
+        seller_id: sellerId,
+        category_id: categoryId,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        price: Number(formData.price),
+        image_url: formData.imageUrl.trim() || null,
+        status: 'available',
+      }
+
+      await createNewItem(payload)
+      setFormData(initialFormData)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -125,9 +150,10 @@ function SellItemForm() {
 
         <button
           type="submit"
-          className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+          disabled={isSubmitting}
+          className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-green-400"
         >
-          Post Item
+          {isSubmitting ? 'Posting...' : 'Post Item'}
         </button>
       </form>
     </section>
