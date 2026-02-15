@@ -1,92 +1,49 @@
-codex/update-sellitemform-to-use-createnewitem-zmfdxa
-import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
-import { supabase } from '../utils/supabase'
-import { NavLink } from 'react-router-dom'
-main
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+import { useEffect, useState } from 'react';
 
-function navLinkClassName({ isActive }: { isActive: boolean }) {
-  return isActive
-    ? 'text-green-700 font-semibold'
-    : 'text-slate-700 transition hover:text-green-700'
-}
-
-function Navbar() {
-codex/update-sellitemform-to-use-createnewitem-zmfdxa
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+export default function Navbar() {
+  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    let isMounted = true
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
 
-    async function loadSession() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
 
-      if (isMounted) {
-        setIsLoggedIn(Boolean(session?.user))
-      }
-    }
+    return () => subscription.unsubscribe();
+  }, []);
 
-    void loadSession()
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: string, session: { user?: { id: string } } | null) => {
-      setIsLoggedIn(Boolean(session?.user))
-    })
-
-    return () => {
-      isMounted = false
-      subscription.unsubscribe()
-    }
-  }, [])
-
-main
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <NavLink to="/" className="text-xl font-bold text-slate-900">
-          ChuoMart
-        </NavLink>
-
-        <div className="flex items-center gap-4 text-sm sm:gap-6 sm:text-base">
-codex/update-sellitemform-to-use-createnewitem-zmfdxa
-          <NavLink to="/" className={navLinkClassName}>
-            Home
-          </NavLink>
-main
-          <NavLink to="/marketplace" className={navLinkClassName}>
-            Marketplace
-          </NavLink>
-          <NavLink to="/sell" className={navLinkClassName}>
-            Sell
-          </NavLink>
-codex/update-sellitemform-to-use-createnewitem-zmfdxa
-
-          {isLoggedIn ? (
-            <NavLink to="/profile" className={navLinkClassName}>
-              Profile
-            </NavLink>
+    <nav className="border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between">
+        <Link to="/" className="text-2xl font-bold text-green-600">ChuoMart</Link>
+        
+        <div className="flex items-center gap-6">
+          <Link to="/marketplace" className="text-sm font-medium text-slate-600 hover:text-green-600">Marketplace</Link>
+          <Link to="/sell" className="text-sm font-medium text-slate-600 hover:text-green-600">Sell</Link>
+          
+          {user ? (
+            <div className="flex items-center gap-4">
+              <Link to="/profile" className="text-sm font-medium text-slate-600 hover:text-green-600">Profile</Link>
+              <button onClick={handleLogout} className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200">
+                Logout
+              </button>
+            </div>
           ) : (
-            <NavLink
-              to="/login"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
+            <Link to="/login" className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-700">
               Login
-            </NavLink>
+            </Link>
           )}
-          <NavLink to="/login" className={navLinkClassName}>
-            Login
-          </NavLink>
-          <NavLink to="/register" className={navLinkClassName}>
-            Register
-          </NavLink>
-main
         </div>
-      </nav>
-    </header>
-  )
+      </div>
+    </nav>
+  );
 }
-
-export default Navbar
