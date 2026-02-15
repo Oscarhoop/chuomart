@@ -1,6 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+codex/update-sellitemform-to-use-createnewitem-bbkicq
 import { loginUser, signInWithGoogle } from '../api/auth'
+import { loginUser } from '../api/auth'
+main
 
 type LoginFormData = {
   email: string
@@ -12,6 +15,7 @@ const initialFormData: LoginFormData = {
   password: '',
 }
 
+codex/update-sellitemform-to-use-createnewitem-bbkicq
 function GoogleIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
@@ -23,11 +27,14 @@ function GoogleIcon() {
   )
 }
 
+main
 function Login() {
   const navigate = useNavigate()
   const [formData, setFormData] = useState(initialFormData)
   const [isLoading, setIsLoading] = useState(false)
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+main
   const [errorMessage, setErrorMessage] = useState('')
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -38,6 +45,7 @@ function Login() {
     }))
   }
 
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true)
     setErrorMessage('')
@@ -51,6 +59,7 @@ function Login() {
     }
   }
 
+main
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setIsLoading(true)
@@ -73,6 +82,7 @@ function Login() {
       <h1 className="mb-2 text-3xl font-bold text-slate-900">Sign in to ChuoMart</h1>
       <p className="mb-6 text-sm text-slate-600">Access your account to manage listings and chats.</p>
 
+codex/update-sellitemform-to-use-createnewitem-bbkicq
       <button
         type="button"
         onClick={handleGoogleSignIn}
@@ -88,7 +98,7 @@ function Login() {
         <span>OR</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
-
+main
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">

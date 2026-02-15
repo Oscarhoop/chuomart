@@ -24,6 +24,11 @@ type ItemRowWithRelations = {
 export async function fetchAvailableItems(
   campusFilter?: string,
 ): Promise<MarketplaceItemDetails[]> {
+  if (!supabase) {
+    console.error('[fetchAvailableItems] Supabase client unavailable due to missing env vars.')
+    return []
+  }
+
   try {
     let query = supabase
       .from('items')
@@ -56,7 +61,7 @@ export async function fetchAvailableItems(
       throw new Error(`Failed to fetch available items: ${error.message}`)
     }
 
-    const rows = (data ?? []) as ItemRowWithRelations[]
+    const rows = (data ?? []) as unknown as ItemRowWithRelations[]
 
     return rows
       .filter((row) => row.users && row.categories)
@@ -82,7 +87,13 @@ export async function fetchAvailableItems(
 }
 
 export async function fetchFirstUserId(): Promise<string> {
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   const { data, error } = await supabase
+  const client = supabase
+  if (!client) throw new Error('Supabase client unavailable')
+
+  const { data, error } = await client
+ main
     .from('users')
     .select('id')
     .order('id', { ascending: true })
@@ -101,7 +112,13 @@ export async function fetchFirstUserId(): Promise<string> {
 }
 
 export async function fetchFirstCategoryId(): Promise<string> {
+codex/update-sellitemform-to-use-createnewitem-bbkicq
   const { data, error } = await supabase
+  const client = supabase
+  if (!client) throw new Error('Supabase client unavailable')
+
+  const { data, error } = await client
+main
     .from('categories')
     .select('id')
     .order('id', { ascending: true })
@@ -122,12 +139,14 @@ export async function fetchFirstCategoryId(): Promise<string> {
 export async function createNewItem(
   itemData: Omit<Item, 'id' | 'created_at'>,
 ): Promise<Item> {
+  if (!supabase) {
+    const message = '[createNewItem] Supabase client unavailable due to missing env vars.'
+    console.error(message)
+    throw new Error(message)
+  }
+
   try {
-    const { data, error } = await supabase
-      .from('items')
-      .insert(itemData)
-      .select('*')
-      .single()
+    const { data, error } = await supabase.from('items').insert(itemData).select('*').single()
 
     if (error) {
       console.error('[createNewItem] Supabase insert failed:', {
