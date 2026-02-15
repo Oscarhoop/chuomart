@@ -81,6 +81,44 @@ export async function fetchAvailableItems(
   }
 }
 
+export async function fetchFirstUserId(): Promise<string> {
+  const { data, error } = await supabase
+    .from('users')
+    .select('id')
+    .order('id', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`Failed to fetch first user ID: ${error.message}`)
+  }
+
+  if (!data?.id) {
+    throw new Error('No users found to assign as seller.')
+  }
+
+  return data.id
+}
+
+export async function fetchFirstCategoryId(): Promise<string> {
+  const { data, error } = await supabase
+    .from('categories')
+    .select('id')
+    .order('id', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) {
+    throw new Error(`Failed to fetch first category ID: ${error.message}`)
+  }
+
+  if (!data?.id) {
+    throw new Error('No categories found to assign to item.')
+  }
+
+  return data.id
+}
+
 export async function createNewItem(
   itemData: Omit<Item, 'id' | 'created_at'>,
 ): Promise<Item> {
