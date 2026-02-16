@@ -32,15 +32,19 @@ export default function Profile() {
     getProfile();
   }, [navigate]);
 
+  const [error, setError] = useState('');
+
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError('');
     try {
       await updateUserProfile({ id: user.id, campus, whatsapp_number: whatsapp, full_name: fullName });
       setSuccess(true);
       setTimeout(() => navigate('/marketplace'), 1500);
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Failed to update profile');
+    } catch (err: any) {
+      console.error('[Profile] Update failed:', err);
+      setError(err?.message || 'Failed to update profile');
     } finally {
       setSaving(false);
     }
@@ -72,6 +76,11 @@ export default function Profile() {
             <div className="rounded-md border border-primary/50 bg-primary/10 p-3 flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <p className="text-sm text-primary font-medium">Profile updated successfully!</p>
+            </div>
+          )}
+          {error && (
+            <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3">
+              <p className="text-sm text-destructive">{error}</p>
             </div>
           )}
 
