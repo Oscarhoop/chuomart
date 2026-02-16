@@ -16,18 +16,23 @@ export default function Profile() {
 
   useEffect(() => {
     async function getProfile() {
-      if (!supabase) return;
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return navigate('/login');
-      setUser(user);
+      try {
+        if (!supabase) { setLoading(false); return; }
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) { setLoading(false); navigate('/login'); return; }
+        setUser(user);
 
-      const { data } = await supabase.from('users').select('*').eq('id', user.id).single();
-      if (data) {
-        setCampus(data.campus || '');
-        setWhatsapp(data.whatsapp_number || '');
-        setFullName(data.full_name || '');
+        const { data } = await supabase.from('users').select('*').eq('id', user.id).maybeSingle();
+        if (data) {
+          setCampus(data.campus || '');
+          setWhatsapp(data.whatsapp_number || '');
+          setFullName(data.full_name || '');
+        }
+      } catch (err) {
+        console.error('[Profile] Failed to load profile:', err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     getProfile();
   }, [navigate]);
