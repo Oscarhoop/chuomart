@@ -24,6 +24,11 @@ export default function Profile() {
 
         const { data } = await supabase.from('users').select('*').eq('id', user.id).maybeSingle();
         if (data) {
+          // If profile is already complete, skip to marketplace
+          if (data.full_name && data.campus && data.whatsapp_number) {
+            navigate('/marketplace');
+            return;
+          }
           setCampus(data.campus || '');
           setWhatsapp(data.whatsapp_number || '');
           setFullName(data.full_name || '');
