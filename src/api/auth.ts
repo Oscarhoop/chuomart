@@ -25,6 +25,7 @@ export async function getUserProfile(userId: string) {
  */
 export async function updateUserProfile(profileData: {
   id: string;
+  email: string;
   campus: string;
   whatsapp_number: string;
   full_name?: string;
@@ -52,7 +53,7 @@ export async function updateUserProfile(profileData: {
     // If update fails or updates 0 rows, try insert
     const { error: insertError } = await supabase
       .from('users')
-      .insert({ id: profileData.id, ...updateData });
+      .insert({ id: profileData.id, email: profileData.email, ...updateData });
 
     if (insertError) {
       console.error('[updateUserProfile] Insert also failed:', insertError);
@@ -66,7 +67,7 @@ export async function updateUserProfile(profileData: {
     console.log('[updateUserProfile] No existing row, inserting new user');
     const { error: insertError } = await supabase
       .from('users')
-      .insert({ id: profileData.id, ...updateData });
+      .insert({ id: profileData.id, email: profileData.email, ...updateData });
 
     if (insertError) {
       console.error('[updateUserProfile] Insert failed:', insertError);

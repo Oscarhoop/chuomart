@@ -57,7 +57,7 @@ export default function Profile() {
     setSaving(true);
     setError('');
     try {
-      await updateUserProfile({ id: user.id, campus, whatsapp_number: whatsapp, full_name: fullName });
+      await updateUserProfile({ id: user.id, email: user.email, campus, whatsapp_number: whatsapp, full_name: fullName });
       setSuccess(true);
       setTimeout(() => navigate('/marketplace'), 1500);
     } catch (err: any) {
